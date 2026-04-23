@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>로또 번호 생성기 - 다크 모드</title>
+    <title>로또 번호 생성기 - 5세트 추출</title>
     <style>
         :root {
             --bg-color: #121212;
@@ -24,16 +24,17 @@
             margin: 0;
             background-color: var(--bg-color);
             color: var(--text-primary);
+            padding: 20px 0;
         }
 
         .container {
             text-align: center;
             background: var(--card-bg);
-            padding: 2.5rem;
+            padding: 2.5rem 1.5rem;
             border-radius: 24px;
             box-shadow: 0 15px 35px rgba(0,0,0,0.4);
-            max-width: 500px;
-            width: 90%;
+            max-width: 600px;
+            width: 95%;
             border: 1px solid rgba(255, 255, 255, 0.05);
         }
 
@@ -44,36 +45,57 @@
             letter-spacing: -0.5px;
         }
 
+        .lotto-rows {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 2.5rem;
+        }
+
+        .lotto-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 15px;
+        }
+
+        .row-label {
+            width: 30px;
+            font-weight: 800;
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+        }
+
         .balls-container {
             display: flex;
-            justify-content: center;
-            gap: 12px;
-            margin-bottom: 2.5rem;
-            flex-wrap: wrap;
-            min-height: 60px;
+            gap: 8px;
+            flex-wrap: nowrap;
         }
 
         .ball {
-            width: 54px;
-            height: 54px;
+            width: 45px;
+            height: 45px;
             border-radius: 50%;
             display: flex;
             align-items: center;
             justify-content: center;
             font-weight: 800;
-            font-size: 1.3rem;
+            font-size: 1.1rem;
             color: white;
             text-shadow: 1px 1px 3px rgba(0,0,0,0.4);
-            box-shadow: 0 6px 12px rgba(0,0,0,0.3);
-            animation: bounce 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+            animation: bounce 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) both;
         }
 
         @keyframes bounce {
-            0% { transform: scale(0) translateY(20px); opacity: 0; }
-            100% { transform: scale(1) translateY(0); opacity: 1; }
+            0% { transform: scale(0); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
         }
 
-        /* Lotto Ball Colors - Slightly more vibrant for dark mode */
+        /* Lotto Ball Colors */
         .range-1-10 { background: linear-gradient(135deg, #fbc400, #f6a100); }
         .range-11-20 { background: linear-gradient(135deg, #4dabf7, #228be6); }
         .range-21-30 { background: linear-gradient(135deg, #ff8787, #fa5252); }
@@ -81,13 +103,13 @@
         .range-41-45 { background: linear-gradient(135deg, #94d82d, #82c91e); }
 
         button {
-            padding: 14px 36px;
-            font-size: 1.15rem;
+            padding: 14px 40px;
+            font-size: 1.2rem;
             font-weight: 700;
             background-color: var(--accent-color);
             color: white;
             border: none;
-            border-radius: 12px;
+            border-radius: 14px;
             cursor: pointer;
             transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
             box-shadow: 0 8px 16px rgba(61, 90, 254, 0.25);
@@ -102,15 +124,20 @@
         button:active {
             transform: translateY(-1px);
         }
+
+        @media (max-width: 480px) {
+            .ball { width: 38px; height: 38px; font-size: 1rem; }
+            .lotto-row { gap: 5px; }
+        }
     </style>
 </head>
 <body>
     <div class="container">
         <h1>로또 번호 생성기</h1>
-        <div id="balls" class="balls-container">
-            <!-- Numbers will appear here -->
+        <div id="lotto-rows" class="lotto-rows">
+            <!-- Rows A-E will appear here -->
         </div>
-        <button onclick="generateLotto()">번호 생성하기</button>
+        <button onclick="generateAllSets()">번호 생성하기</button>
     </div>
 
     <script>
@@ -122,29 +149,50 @@
             return 'range-41-45';
         }
 
-        function generateLotto() {
-            const container = document.getElementById('balls');
-            container.innerHTML = '';
-
+        function generateOneSet() {
             const numbers = [];
             while (numbers.length < 6) {
                 const r = Math.floor(Math.random() * 45) + 1;
                 if (!numbers.includes(r)) numbers.push(r);
             }
+            return numbers.sort((a, b) => a - b);
+        }
 
-            numbers.sort((a, b) => a - b);
+        function generateAllSets() {
+            const mainContainer = document.getElementById('lotto-rows');
+            mainContainer.innerHTML = '';
+            
+            const labels = ['A', 'B', 'C', 'D', 'E'];
 
-            numbers.forEach((num, index) => {
-                setTimeout(() => {
+            labels.forEach((label, rowIndex) => {
+                const row = document.createElement('div');
+                row.className = 'lotto-row';
+                
+                const labelSpan = document.createElement('span');
+                labelSpan.className = 'row-label';
+                labelSpan.textContent = label;
+                row.appendChild(labelSpan);
+
+                const ballsContainer = document.createElement('div');
+                ballsContainer.className = 'balls-container';
+                
+                const numbers = generateOneSet();
+                
+                numbers.forEach((num, ballIndex) => {
                     const ball = document.createElement('div');
                     ball.className = `ball ${getColorClass(num)}`;
                     ball.textContent = num;
-                    container.appendChild(ball);
-                }, index * 120);
+                    // Stagger animation across rows and balls
+                    ball.style.animationDelay = `${(rowIndex * 100) + (ballIndex * 50)}ms`;
+                    ballsContainer.appendChild(ball);
+                });
+
+                row.appendChild(ballsContainer);
+                mainContainer.appendChild(row);
             });
         }
 
-        window.onload = generateLotto;
+        window.onload = generateAllSets;
     </script>
 </body>
 </html>
