@@ -19,3 +19,4 @@ __pycache__/
 
 # VS Code settings
 .vscode/
+github_token
