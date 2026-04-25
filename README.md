@@ -1,9 +1,2 @@
-# Codespaces Blank Workspace
-
-This workspace has been initialized with a minimal repository scaffold.
-
-## Next steps
-
-- Add your project files.
-- Specify the language/framework you want to use.
-- I can help scaffold a full project structure based on your needs.
+#지침
+- 답변,진행사항,에러,도움말 모두 한글로 해줘 
